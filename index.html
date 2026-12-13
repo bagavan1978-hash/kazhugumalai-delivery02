@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>கழுகுமலை டெலிவரி சேவை</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ea580c" />
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --accent: #16a34a;
+      --danger: #dc2626;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 82px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1f2937;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .status-pill.online { background: var(--accent); }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.25);
+    }
+    .top-actions { display: flex; gap: 7px; align-items: center; }
+    .btn-help {
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-sos {
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .brand-bar {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 60%, #fb923c 100%);
+      color: #fff;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .brand-title { font-weight: 900; font-size: 1.08rem; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 0.76rem; opacity: 0.95; margin-top: 2px; }
+    .live-chip {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .offer-banner {
+      margin: 10px 12px 0;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ecfdf5, #d1fae5);
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      font-size: 0.83rem;
+      font-weight: 800;
+      display: none;
+    }
+    .offer-banner.active { display: block; }
+    .marquee-box {
+      margin: 10px 12px 0;
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #9a3412;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-inner {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scrollText 24s linear infinite;
+    }
+    @keyframes scrollText {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .grid-4 {
+      margin: 12px 12px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      transition: transform 0.12s;
+    }
+    .tile:active { transform: scale(0.98); }
+    .tile-title { font-size: 0.96rem; font-weight: 900; color: #111827; margin-bottom: 4px; }
+    .tile-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; line-height: 1.35; }
+    .tile-arrow {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .panel {
+      margin: 0 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 900;
+      margin: 0 0 12px;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.79rem; font-weight: 800; color: #374151; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .item-row {
+      display: grid;
+      grid-template-columns: 20px 1.35fr 0.95fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+      background: #f9fafb;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 8px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 4px; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .qty-num { min-width: 22px; text-align: center; font-weight: 800; font-size: 0.84rem; }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn-green {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn-outline {
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-danger-sm {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .estimate-box {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 13px;
+      padding: 11px;
+      font-size: 0.83rem;
+      margin-bottom: 11px;
+    }
+    .qr-box {
+      text-align: center;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 6px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .hidden { display: none !important; }
+    .badge-warn {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 9px 11px;
+      border-radius: 11px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #f3f4f6;
+      overflow-y: auto;
+      padding: 12px 12px 36px;
+    }
+    .admin-header {
+      background: #111827;
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .shop-chip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .stats-card {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 12px 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .stat-val { font-size: 1.12rem; font-weight: 900; color: #111827; }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .kpi-card {
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .new-order-toast {
+      position: fixed;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 120;
+      background: #16a34a;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="newOrderToast" class="new-order-toast"></div>
+
+  <div class="topbar">
+    <button id="onlineToggleBtn" class="status-pill online" onclick="toggleCustomerAvailability()">
+      <span class="dot"></span>
+      <span id="onlineStatusLabel">Online</span>
+    </button>
+    <div class="top-actions">
+      <a class="btn-help" href="tel:8838274768">HELP</a>
+      <button class="btn-sos" onclick="triggerSOS()">SOS</button>
+    </div>
+  </div>
+
+  <div class="brand-bar" id="secretBrandTrigger">
+    <div>
+      <div class="brand-title">🛵 கழுகுமலை டெலிவரி சேவை</div>
+      <div class="brand-sub">தெற்கு ரத வீதி, கழுகுமலை • 📞 8838274768 / 04632211</div>
+    </div>
+    <div class="live-chip">LIVE</div>
+  </div>
+
+  <div id="dayOfferBanner" class="offer-banner"></div>
+
+  <div class="marquee-box">
+    <div class="marquee-inner" id="shopMarquee"></div>
+  </div>
+
+  <div id="offlineAlert" class="badge-warn hidden" style="margin:10px 12px 0;">
+    ⚠️ நீங்கள் தற்போது Offline நிலையில் உள்ளீர்கள். ஆர்டர் செய்ய மேலே Online சுவிட்சை அழுத்தவும்.
+  </div>
+
+  <div id="viewHome">
+    <div class="grid-4">
+      <button class="tile" onclick="openOrderScreen()">
+        <div class="tile-title">🛒 கழுகுமலை ஆர்டர்</div>
+        <div class="tile-sub">மளிகை, ஹோட்டல், மெடிக்கல், ஜவுளி, பர்னிச்சர் & அனைத்தும்</div>
+        <div class="tile-arrow">→</div>
+      </button>
+      <button class="tile" onclick="openPaperSlipFocus()">
+        <div class="tile-title">📷 பேப்பர் லிஸ்ட்</div>
+        <div class="tile-sub">எழுதிய பேப்பரை போட்டோ எடுத்து உடனே அனுப்பலாம்</div>
+        <div class="tile-arrow">→</div>
+      </button>
+      <button class="tile" onclick="switchTab('tracking')">
+        <div class="tile-title">📍 லைவ் டிராக்கிங்</div>
+        <div class="tile-sub">Start / Close ரைடு & QR / Cash பேமெண்ட்</div>
+        <div class="tile-arrow">→</div>
+      </button>
+      <button class="tile" onclick="switchTab('bill')">
+        <div class="tile-title">🧾 பில் & QR</div>
+        <div class="tile-sub">கடை பில் Camera / File & bagavan1978-4@oksbi QR</div>
+        <div class="tile-arrow">→</div>
+      </button>
+    </div>
+
+    <div class="panel" id="orderSection">
+      <div class="panel-title">
+        <span>🛒 புதிய டெலிவரி ஆர்டர்</span>
+        <span style="font-size:0.74rem;color:#ea580c;font-weight:800;">உடனடி சேவை</span>
+      </div>
+
+      <div class="marquee-box" style="margin:0 0 11px;">
+        <div class="marquee-inner" id="orderTicker"></div>
+      </div>
+
+      <div class="form-group">
+        <label>கடை வகை:</label>
+        <select id="shopCategory" onchange="updateEstimate()">
+          <option>மளிகை கடை</option>
+          <option>ஹோட்டல் & டிபன்</option>
+          <option>மெடிக்கல்</option>
+          <option>பேக்கரி & ஸ்வீட்ஸ்</option>
+          <option>காய்கறி & பழங்கள்</option>
+          <option>இறைச்சி & மீன்</option>
+          <option>ஆட்டோமொபைல் கடை</option>
+          <option>டூவீலர் ஸ்பேர் பார்ட்ஸ்</option>
+          <option>டெய்லரிங் கடை</option>
+          <option>ரைஸ் மில்</option>
+          <option>இதர கடைகள்</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>கடை பெயர் (பட்டியலில் தேர்ந்தெடுக்கலாம் அல்லது டைப் செய்யலாம்):</label>
+        <input type="text" id="shopNameInput" list="shopsDatalist" placeholder="கடை பெயர் அல்லது 'எந்தக் கடையிலும் வாங்கலாம்'" />
+        <datalist id="shopsDatalist"></datalist>
+      </div>
+
+      <div class="form-group">
+        <label>பொருட்கள் பட்டியல் (1, 2, 3 வரிசை — எண்ணம் / கிலோ / கால் கிலோ / அரை கிலோ):</label>
+        <div id="itemsList"></div>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="addItemRow()">+ அடுத்த பொருள் சேர்</button>
+      </div>
+
+      <div class="form-group" id="paperSlipBox">
+        <label>📷 எழுத முடியாதா? பேப்பரில் எழுதி போட்டோ எடுக்கவும் / தேர்வு செய்யவும்:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="btn-outline" style="text-align:center;margin:0;cursor:pointer;">
+            📷 கேமராவில் எடு
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePaperPhoto(this)" />
+          </label>
+          <label class="btn-outline" style="text-align:center;margin:0;cursor:pointer;">
+            📁 கோப்பு / கேலரி
+            <input type="file" accept="image/*" style="display:none;" onchange="handlePaperPhoto(this)" />
+          </label>
+        </div>
+        <div id="paperPhotoStatus" style="font-size:0.76rem;color:#15803d;font-weight:700;margin-top:4px;"></div>
+        <img id="paperPhotoPreview" style="display:none;width:100%;max-height:170px;object-fit:contain;border-radius:10px;margin-top:6px;border:1px solid #e5e7eb;" alt="Paper Slip" />
+      </div>
+
+      <div class="form-group">
+        <label>உங்கள் பெயர் & போன் எண்:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="custName" placeholder="உங்கள் பெயர்" />
+          <input type="tel" id="custPhone" placeholder="10 இலக்க போன் எண்" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>டெலிவரி முகவரி & தூரம் (கி.மீ):</label>
+        <input type="text" id="custAddress" placeholder="வீட்டு முகவரி / தெரு, கழுகுமலை" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <button type="button" class="btn-outline" onclick="detectCustomerGPS()">📍 என் லொகேஷன் எடு</button>
+          <input type="number" id="kmInput" step="0.5" min="0.5" max="30" value="2" oninput="updateEstimate()" placeholder="தூரம் (KM)" />
+        </div>
+      </div>
+
+      <div class="estimate-box" id="estimateBox">
+        <div><strong>தூரம்:</strong> <span id="estKm">2.0</span> கி.மீ</div>
+        <div><strong>டெலிவரி + சர்வீஸ் சார்ஜ்:</strong> <span id="estCharge">₹20</span> <span id="estOfferTag" style="color:#15803d;font-weight:900;"></span></div>
+        <div style="font-size:0.75rem;color:#6b7280;margin-top:2px;">* ஆர்டர் அனுப்பும் முன்பே தூரம் மற்றும் மதிப்பிடப்பட்ட கட்டணம் காட்டப்படுகிறது.</div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="submitOrder()">📲 ஆர்டர் உறுதி செய் & WhatsApp அனுப்பு</button>
+    </div>
+  </div>
+
+  <div id="viewTracking" class="hidden">
+    <div class="panel">
+      <div class="panel-title">📍 லைவ் டெலிவரி & பேமெண்ட் (Start / Close)</div>
+      <div class="form-group">
+        <label>வாடிக்கையாளர் பில் தொகை (₹):</label>
+        <input type="number" id="rideBillAmount" value="150" oninput="renderQR()" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button type="button" class="btn-green" onclick="startRide()">🚀 Start Ride (GPS)</button>
+        <button type="button" class="btn-primary" style="background:#111827;" onclick="closeRide()">✅ Close Ride</button>
+      </div>
+      <div id="gpsLiveBox" style="font-size:0.8rem;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:8px 10px;border-radius:10px;margin-bottom:10px;">
+        லொகேஷன் நிலை: தயார்
+      </div>
+
+      <div id="paymentSettlement" class="qr-box">
+        <div style="font-weight:900;font-size:0.95rem;color:#111827;">செலுத்த வேண்டிய தொகை: ₹<span id="qrAmountText">150</span></div>
+        <div style="font-size:0.78rem;color:#374151;margin:4px 0;">UPI ID: <strong>bagavan1978-4@oksbi</strong></div>
+        <img id="upiQrImg" alt="UPI QR" style="width:170px;height:170px;margin:8px auto;display:block;border-radius:10px;background:#fff;padding:6px;border:1px solid #e5e7eb;" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <button type="button" class="btn-outline" onclick="copyUpi()">📋 UPI Copy</button>
+          <button type="button" class="btn-green" onclick="confirmCodOrQrPaid()">💵 Cash / QR Paid</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewBill" class="hidden">
+    <div class="panel" id="billUploadPanel">
+      <div class="panel-title">🧾 கடை பில் பதிவேற்றம் (Camera / கோப்பு) & GST</div>
+      <div class="form-group">
+        <label>பில் படம் எடு அல்லது கோப்பிலிருந்து தேர்ந்தெடு:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="btn-outline" style="text-align:center;margin:0;cursor:pointer;">
+            📷 கேமரா பில்
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleShopBillPhoto(this)" />
+          </label>
+          <label class="btn-outline" style="text-align:center;margin:0;cursor:pointer;">
+            📁 கோப்பு / கேலரி
+            <input type="file" accept="image/*,.pdf" style="display:none;" onchange="handleShopBillPhoto(this)" />
+          </label>
+        </div>
+        <div id="shopBillStatus" style="font-size:0.76rem;color:#15803d;font-weight:700;margin-top:4px;"></div>
+        <img id="shopBillPreview" style="display:none;width:100%;max-height:170px;object-fit:contain;border-radius:10px;margin-top:6px;border:1px solid #e5e7eb;" alt="Shop Bill" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group">
+          <label>கடை பில் தொகை (₹):</label>
+          <input type="number" id="shopBillAmt" value="120" oninput="calcFinalBill()" />
+        </div>
+        <div class="form-group">
+          <label>GST (%):</label>
+          <input type="number" id="shopBillGst" value="5" oninput="calcFinalBill()" />
+        </div>
+      </div>
+
+      <div class="estimate-box">
+        <div><strong>சர்வீஸ் / டெலிவரி சார்ஜ்:</strong> ₹<span id="billServiceAmt">10</span></div>
+        <div style="font-size:0.95rem;font-weight:900;color:#111827;margin-top:4px;">மொத்த பில்: ₹<span id="billGrandTotal">136</span></div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="sendBillWhatsApp()">💬 வாடிக்கையாளருக்கு பில் அனுப்பு</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navHome" onclick="switchTab('home')">🏠<span>Home</span></button>
+    <button class="nav-btn" id="navTracking" onclick="switchTab('tracking')">📍<span>Ride & QR</span></button>
+    <button class="nav-btn" id="navBill" onclick="switchTab('bill')">🧾<span>Bill</span></button>
+  </div>
+
+  <div id="secretAdminOverlay" class="admin-overlay hidden">
+    <div class="admin-header">
+      <div>
+        <div style="font-weight:900;font-size:1rem;">🔐 கழுகுமலை அட்மின் கண்ட்ரோல்</div>
+        <div style="font-size:0.74rem;opacity:0.85;">உரிமையாளருக்கு மட்டுமே</div>
+      </div>
+      <button type="button" class="btn-danger-sm" style="background:#ef4444;color:#fff;border:none;padding:7px 12px;font-weight:900;" onclick="closeSecretAdmin()">✕ மூடு (Close)</button>
+    </div>
+
+    <div class="panel" id="adminLockBox" style="margin:0 0 12px;">
+      <div class="panel-title">கடவுச்சொல் (PIN: 1978)</div>
+      <div class="form-group">
+        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="PIN உள்ளிடவும் (1978)" />
+      </div>
+      <button type="button" class="btn-primary" onclick="unlockAdmin()">திற (Unlock)</button>
+    </div>
+
+    <div id="adminControls" class="hidden">
+      <div class="stats-card">
+        <div>
+          <div class="stat-val" id="statEarnings">₹0</div>
+          <div class="stat-lbl">Earnings</div>
+        </div>
+        <div>
+          <div class="stat-val" id="statDistance">0.0 km</div>
+          <div class="stat-lbl">Distance</div>
+        </div>
+        <div>
+          <div class="stat-val" id="statTrips">0</div>
+          <div class="stat-lbl">Trips</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin:0 0 12px;">
+        <div class="panel-title">
+          <span id="adminOrderBadgeTitle">📋 ஆர்டர் 0</span>
+          <button type="button" class="btn-outline" style="padding:5px 10px;font-size:0.75rem;" onclick="fetchCloudOrdersNow(true)">🔄 புதுப்பி</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" style="background:#f0fdfa;border-color:#5eead4;">
+            <div style="font-size:0.72rem;font-weight:800;color:#0f766e;">மொத்த ஆர்டர்</div>
+            <div id="kpiTotalOrders" style="font-size:1.15rem;font-weight:900;color:#115e59;">0</div>
+          </div>
+          <div class="kpi-card" style="background:#fffbeb;border-color:#fcd34d;">
+            <div style="font-size:0.72rem;font-weight:800;color:#b45309;">பெண்டிங்</div>
+            <div id="kpiPendingOrders" style="font-size:1.15rem;font-weight:900;color:#92400e;">0</div>
+          </div>
+          <div class="kpi-card" style="background:#f0fdf4;border-color:#86efac;">
+            <div style="font-size:0.72rem;font-weight:800;color:#15803d;">பணம் வந்தது</div>
+            <div id="kpiPaidOrders" style="font-size:1.15rem;font-weight:900;color:#16a34a;">0</div>
+          </div>
+        </div>
+
+        <div id="syncStatusText" style="font-size:0.74rem;font-weight:800;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:6px 9px;margin-bottom:8px;">
+          🟢 ஆட்டோமேட்டிக் ஆர்டர் அப்டேட் செயலில் (ஒவ்வொரு 5 வினாடிக்கும் தானாகப் புதுப்பிக்கும்)
+        </div>
+
+        <div id="adminOrdersList" style="font-size:0.82rem;color:#374151;max-height:300px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="panel" style="margin:0 0 12px;">
+        <div class="panel-title">🏪 கடைகள் சேர் & நீக்கு (Add / Delete Shops)</div>
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:8px;">
+          <input type="text" id="newShopName" placeholder="புதிய கடை பெயர்" />
+          <select id="newShopCat">
+            <option>மளிகை கடை</option>
+            <option>ஹோட்டல் & டிபன்</option>
+            <option>மெடிக்கல்</option>
+            <option>பேக்கரி & ஸ்வீட்ஸ்</option>
+            <option>காய்கறி & பழங்கள்</option>
+            <option>இறைச்சி & மீன்</option>
+            <option>ஆட்டோமொபைல் கடை</option>
+            <option>டூவீலர் ஸ்பேர் பார்ட்ஸ்</option>
+            <option>டெய்லரிங் கடை</option>
+            <option>ரைஸ் மில்</option>
+            <option>இதர கடைகள்</option>
+          </select>
+        </div>
+        <button type="button" class="btn-green" style="margin-bottom:10px;" onclick="addNewShop()">+ புதிய கடை சேர் (Add Shop)</button>
+
+        <div style="font-size:0.78rem;font-weight:800;color:#4b5563;margin-bottom:6px;">தற்போதுள்ள கடைகள் (<span id="shopCountLabel">0</span>):</div>
+        <div id="adminShopList" style="max-height:220px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="panel" style="margin:0 0 12px;">
+        <div class="panel-title">⚙️ பகல் நேர சர்வீஸ் சார்ஜ் ஆஃபர் & சவுண்ட்</div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="offerEnabled" style="width:auto;" onchange="saveOfferSettings()" />
+            <span>பகல் நேர சர்வீஸ் சார்ஜ் ஆஃபர் ON</span>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label>தொடங்கும் நேரம்:</label>
+            <input type="time" id="offerStart" value="10:00" onchange="saveOfferSettings()" />
+          </div>
+          <div class="form-group">
+            <label>முடியும் நேரம்:</label>
+            <input type="time" id="offerEnd" value="16:00" onchange="saveOfferSettings()" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label>சாதாரண சர்வீஸ் சார்ஜ் (₹):</label>
+            <input type="number" id="normalServiceRate" value="20" onchange="saveOfferSettings()" />
+          </div>
+          <div class="form-group">
+            <label>ஆஃபர் சர்வீஸ் சார்ஜ் (₹):</label>
+            <input type="number" id="offerServiceRate" value="10" onchange="saveOfferSettings()" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-outline" style="width:100%;" onclick="playOrderTone()">🔔 ஆர்டர் டோன் (Ringtone) சோதனை</button>
+      </div>
+
+      <div class="panel" style="margin:0;">
+        <div class="panel-title">☁️ சொந்த Google Sheet இணைப்பு (விருப்பம்)</div>
+        <div class="form-group">
+          <label>Google Apps Script Web App URL:</label>
+          <input type="url" id="customSyncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveCustomSyncUrl()" />
+        </div>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="copyAppsScriptCode()">📋 Apps Script கோடு நகலெடு</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATE_KEY = "kds_v6_admin_stats_order1";
+    const BUILTIN_SYNC_URL = "https://script.google.com/macros/s/AKfycbwP-xkkM0W9nuqh6Maf4VF_cw0vGXWK7F2cBT5a3oL6S2geiDfyIVAFL4Wjoqm4syuPQA/exec";
+
+    const DEFAULT_SHOPS = [
+      { name: "கழுகுமலை பர்னிச்சர் கடைகள்", cat: "இதர கடைகள்" },
+      { name: "கழுகுமலை பாத்திரக்கடைகள்", cat: "இதர கடைகள்" },
+      { name: "கழுகுமலை மளிகை கடைகள்", cat: "மளிகை கடை" },
+      { name: "கழுகுமலை டீக்கடைகள்", cat: "ஹோட்டல் & டிபன்" },
+      { name: "கழுகுமலை டெய்லரிங் கடை", cat: "டெய்லரிங் கடை" },
+      { name: "கழுகுமலை ஜவுளிக்கடை", cat: "இதர கடைகள்" },
+      { name: "கழுகுமலை மெடிக்கல்கள்", cat: "மெடிக்கல்" },
+      { name: "கலைமகள் பூக்கடைகள்", cat: "இதர கடைகள்" },
+      { name: "கழுகுமலை ஓட்டல்கள்", cat: "ஹோட்டல் & டிபன்" },
+      { name: "கழுகுமலை பழக்கடைகள்", cat: "காய்கறி & பழங்கள்" },
+      { name: "கழுகுமலை காய்கறி கடைகள்", cat: "காய்கறி & பழங்கள்" },
+      { name: "பசுமை காய்கறி & பழக்கடை", cat: "காய்கறி & பழங்கள்" },
+      { name: "கழுகுமலை ஹார்டுவேர் கடை", cat: "இதர கடைகள்" }
+    ];
+
+    let state = {
+      online: true,
+      earnings: 0,
+      distance: 0,
+      trips: 0,
+      offerEnabled: true,
+      offerStart: "10:00",
+      offerEnd: "16:00",
+      normalServiceRate: 20,
+      offerServiceRate: 10,
+      customSyncUrl: "",
+      shops: DEFAULT_SHOPS,
+      orders: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+      if (saved) {
+        state = { ...state, ...saved };
+        if (!Array.isArray(state.shops) || !state.shops.length) state.shops = DEFAULT_SHOPS;
+        if (!Array.isArray(state.orders)) state.orders = [];
+      }
+    } catch (e) {}
+
+    function renderAdminStats() {
+      const e1 = document.getElementById("statEarnings");
+      const e2 = document.getElementById("statDistance");
+      const e3 = document.getElementById("statTrips");
+      if (e1) e1.textContent = "₹" + Number(state.earnings || 0);
+      if (e2) e2.textContent = Number(state.distance || 0).toFixed(1) + " km";
+      if (e3) e3.textContent = Number(state.trips || 0);
+    }
+
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      renderShopsUI();
+      renderOfferBanner();
+      updateEstimate();
+      calcFinalBill();
+      renderAdminStats();
+    }
+
+    function getSyncUrl() {
+      const u = (state.customSyncUrl || "").trim();
+      return (u && u.startsWith("http")) ? u : BUILTIN_SYNC_URL;
+    }
+
+    function renderShopsUI() {
+      const marquee = document.getElementById("shopMarquee");
+      const ticker = document.getElementById("orderTicker");
+      const datalist = document.getElementById("shopsDatalist");
+
+      const namesText = state.shops.map(s => `🏪 ${s.name}`).join("  •  ") + "  •  📞 8838274768 / 04632211";
+      marquee.textContent = namesText;
+
+      ticker.innerHTML = state.shops.map(s =>
+        `<span onclick="pickShop('${s.name.replace(/'/g, "\'")}', '${s.cat.replace(/'/g, "\'")}')" style="cursor:pointer;text-decoration:underline;margin-right:16px;">🏪 ${s.name}</span>`
+      ).join("") + `<span onclick="pickShop('எந்தக் கடையிலும் வாங்கலாம்', 'மளிகை கடை')" style="cursor:pointer;text-decoration:underline;">✨ எந்தக் கடையிலும் வாங்கலாம்</span>`;
+
+      datalist.innerHTML = state.shops.map(s => `<option value="${s.name}">${s.cat}</option>`).join("");
+
+      const adminList = document.getElementById("adminShopList");
+      const countLbl = document.getElementById("shopCountLabel");
+      if (countLbl) countLbl.textContent = state.shops.length;
+      if (adminList) {
+        adminList.innerHTML = state.shops.map((s, idx) => `
+          <div class="shop-chip-row">
+            <div>
+              <div>${idx + 1}. ${s.name}</div>
+              <div style="font-size:0.72rem;color:#6b7280;">${s.cat}</div>
+            </div>
+            <button type="button" class="btn-danger-sm" onclick="deleteShop(${idx})">🗑️ நீக்கு</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function addNewShop() {
+      const name = document.getElementById("newShopName").value.trim();
+      const cat = document.getElementById("newShopCat").value;
+      if (!name) {
+        alert("கடையின் பெயரை உள்ளிடவும்.");
+        return;
+      }
+      state.shops.unshift({ name, cat });
+      document.getElementById("newShopName").value = "";
+      saveState();
+      alert(`✅ "${name}" கடை சேர்க்கப்பட்டது!`);
+    }
+
+    function deleteShop(idx) {
+      if (!state.shops[idx]) return;
+      state.shops.splice(idx, 1);
+      saveState();
+    }
+
+    function toggleCustomerAvailability() {
+      state.online = !state.online;
+      const btn = document.getElementById("onlineToggleBtn");
+      const lbl = document.getElementById("onlineStatusLabel");
+      const alertBox = document.getElementById("offlineAlert");
+      btn.classList.toggle("online", state.online);
+      lbl.textContent = state.online ? "Online" : "Offline";
+      alertBox.classList.toggle("hidden", state.online);
+      saveState();
+    }
+
+    function triggerSOS() {
+      alert("🚨 அவசர உதவி (SOS)\nகழுகுமலை டெலிவரி உதவி: 8838274768 / 04632211\nஅவசர சேவை: 112 / 108");
+      window.location.href = "tel:8838274768";
+    }
+
+    (function bindSecretHeader() {
+      const el = document.getElementById("secretBrandTrigger");
+      if (!el) return;
+      let tapCount = 0, tapTimer = null, pressTimer = null, lastTouch = 0;
+
+      function registerTap() {
+        tapCount++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { tapCount = 0; }, 2600);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          openSecretAdmin();
+        }
+      }
+
+      el.addEventListener("touchstart", () => {
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          tapCount = 0;
+          openSecretAdmin();
+        }, 1350);
+      }, { passive: true });
+
+      el.addEventListener("touchend", () => {
+        lastTouch = Date.now();
+        clearTimeout(pressTimer);
+        registerTap();
+      }, { passive: true });
+
+      el.addEventListener("mousedown", () => {
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          tapCount = 0;
+          openSecretAdmin();
+        }, 1350);
+      });
+
+      el.addEventListener("mouseup", () => {
+        clearTimeout(pressTimer);
+      });
+
+      el.addEventListener("click", () => {
+        if (Date.now() - lastTouch < 500) return;
+        registerTap();
+      });
+    })();
+
+    function openSecretAdmin() {
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminLockBox").classList.remove("hidden");
+      document.getElementById("adminControls").classList.add("hidden");
+      document.getElementById("secretAdminOverlay").classList.remove("hidden");
+    }
+
+    function closeSecretAdmin() {
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminLockBox").classList.remove("hidden");
+      document.getElementById("adminControls").classList.add("hidden");
+      document.getElementById("secretAdminOverlay").classList.add("hidden");
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === "1978") {
+        document.getElementById("adminLockBox").classList.add("hidden");
+        document.getElementById("adminControls").classList.remove("hidden");
+        document.getElementById("offerEnabled").checked = state.offerEnabled;
+        document.getElementById("offerStart").value = state.offerStart;
+        document.getElementById("offerEnd").value = state.offerEnd;
+        document.getElementById("normalServiceRate").value = state.normalServiceRate;
+        document.getElementById("offerServiceRate").value = state.offerServiceRate;
+        document.getElementById("customSyncUrlInput").value = state.customSyncUrl || "";
+        renderAdminStats();
+        renderShopsUI();
+        renderAdminOrders();
+        fetchCloudOrdersNow(false);
+      } else {
+        alert("தவறான PIN! சரியான PIN: 1978");
+      }
+    }
+
+    function isOfferTimeNow() {
+      if (!state.offerEnabled) return false;
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const [sh, sm] = (state.offerStart || "10:00").split(":").map(Number);
+      const [eh, em] = (state.offerEnd || "16:00").split(":").map(Number);
+      return cur >= (sh * 60 + sm) && cur <= (eh * 60 + em);
+    }
+
+    function getActiveServiceCharge() {
+      return isOfferTimeNow() ? Number(state.offerServiceRate || 10) : Number(state.normalServiceRate || 20);
+    }
+
+    function renderOfferBanner() {
+      const banner = document.getElementById("dayOfferBanner");
+      if (isOfferTimeNow()) {
+        banner.classList.add("active");
+        banner.textContent = `🎉 பகல் நேர ஆஃபர் (${state.offerStart} - ${state.offerEnd}): சர்வீஸ் சார்ஜ் ₹${state.offerServiceRate} மட்டுமே!`;
+      } else {
+        banner.classList.remove("active");
+      }
+    }
+
+    function pickShop(name, cat) {
+      document.getElementById("shopNameInput").value = name;
+      if (cat) document.getElementById("shopCategory").value = cat;
+    }
+
+    function openOrderScreen() {
+      switchTab("home");
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openPaperSlipFocus() {
+      switchTab("home");
+      document.getElementById("paperSlipBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    let rowCount = 0;
+    function addItemRow(defaultName = "", defaultQty = 1, defaultUnit = "எண்ணம்") {
+      rowCount++;
+      const idx = rowCount;
+      const div = document.createElement("div");
+      div.className = "item-row";
+      div.id = "row_" + idx;
+      div.innerHTML = `
+        <strong style="font-size:0.8rem;">${idx}.</strong>
+        <input type="text" placeholder="பொருள் (உம்: முருங்கைக்காய்)" class="item-name" />
+        <div class="qty-box">
+          <button type="button" class="qty-btn" onclick="stepQty(${idx}, -1)">-</button>
+          <span class="qty-num" id="qty_${idx}">${defaultQty}</span>
+          <button type="button" class="qty-btn" onclick="stepQty(${idx}, 1)">+</button>
+        </div>
+        <select class="item-unit">
+          <option value="எண்ணம்">எண்ணம்</option>
+          <option value="கிலோ">கிலோ</option>
+          <option value="கால் கிலோ">கால் கிலோ</option>
+          <option value="அரை கிலோ">அரை கிலோ</option>
+          <option value="முக்கால் கிலோ">முக்கால் கிலோ</option>
+          <option value="கிராம்">கிராம்</option>
+          <option value="பாக்கெட்">பாக்கெட்</option>
+        </select>
+        <button type="button" class="qty-btn" onclick="removeRow(${idx})">✕</button>
+      `;
+      document.getElementById("itemsList").appendChild(div);
+      if (defaultName) div.querySelector(".item-name").value = defaultName;
+      div.querySelector(".item-unit").value = defaultUnit;
+    }
+
+    function stepQty(idx, delta) {
+      const el = document.getElementById("qty_" + idx);
+      if (!el) return;
+      const next = Math.max(1, Number(el.textContent || 1) + delta);
+      el.textContent = next;
+    }
+
+    function removeRow(idx) {
+      const el = document.getElementById("row_" + idx);
+      if (el) el.remove();
+    }
+
+    function detectCustomerGPS() {
+      if (!navigator.geolocation) {
+        alert("உங்கள் போனில் GPS வசதி இல்லை; KM எண்ணை உள்ளிடவும்.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const shopLat = 9.1476, shopLng = 77.7058;
+          const dLat = (pos.coords.latitude - shopLat) * 111;
+          const dLng = (pos.coords.longitude - shopLng) * 109;
+          const km = Math.max(0.5, Number(Math.hypot(dLat, dLng).toFixed(1)));
+          document.getElementById("kmInput").value = km;
+          updateEstimate();
+          alert(`📍 லொகேஷன் எடுக்கப்பட்டது! தோராய தூரம்: ${km} கி.மீ`);
+        },
+        () => alert("லொகேஷன் அனுமதி கிடைக்கவில்லை; KM எண்ணை உள்ளிடவும்.")
+      );
+    }
+
+    function updateEstimate() {
+      const km = Math.max(0.5, Number(document.getElementById("kmInput")?.value || 2));
+      const kmFee = Math.round(km * 5);
+      const srvFee = getActiveServiceCharge();
+      const totalFee = kmFee + srvFee;
+      document.getElementById("estKm").textContent = km.toFixed(1);
+      document.getElementById("estCharge").textContent = `₹${totalFee} (தூரம் ₹${kmFee} + சர்வீஸ் ₹${srvFee})`;
+      document.getElementById("estOfferTag").textContent = isOfferTimeNow() ? "• பகல் ஆஃபர்!" : "";
+    }
+
+    let paperPhotoData = "";
+    function handlePaperPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        paperPhotoData = reader.result;
+        document.getElementById("paperPhotoStatus").textContent = "✅ பேப்பர் லிஸ்ட் படம் இணைக்கப்பட்டது: " + file.name;
+        const img = document.getElementById("paperPhotoPreview");
+        img.src = paperPhotoData;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let shopBillPhotoData = "";
+    function handleShopBillPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        shopBillPhotoData = reader.result;
+        document.getElementById("shopBillStatus").textContent = "✅ பில் கோப்பு இணைக்கப்பட்டது: " + file.name;
+        const img = document.getElementById("shopBillPreview");
+        if (file.type.startsWith("image/")) {
+          img.src = shopBillPhotoData;
+          img.style.display = "block";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function playOrderTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("newOrderToast");
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 5000);
+    }
+
+    function postOrderToCloud(ord) {
+      const url = getSyncUrl();
+      if (!url) return;
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "newOrder",
+          order: {
+            id: ord.id,
+            time: ord.time,
+            cName: ord.name,
+            cPhone: ord.phone,
+            cAddr: ord.addr + " [" + ord.shop + "] (" + ord.km + " km)",
+            itemsText: ord.items,
+            delivServiceTotal: ord.fee,
+            totalAmount: ord.fee,
+            orderStatus: ord.orderStatus || "pending",
+            paymentStatus: ord.paymentStatus || "pending"
+          }
+        })
+      }).catch(() => {});
+    }
+
+    function syncStatusToCloud(ord) {
+      const url = getSyncUrl();
+      if (!url || !ord) return;
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "updateStatus",
+          id: ord.id,
+          orderStatus: ord.orderStatus,
+          paymentStatus: ord.paymentStatus,
+          totalAmount: ord.fee
+        })
+      }).catch(() => {});
+    }
+
+    async function fetchCloudOrdersNow(manual = false) {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "kds=1&_t=" + Date.now());
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.orders)) {
+          const prevIds = new Set(state.orders.map(o => o.id));
+          let hasBrandNew = false;
+
+          const map = new Map();
+          state.orders.forEach(o => map.set(o.id, o));
+
+          data.orders.forEach(co => {
+            if (!co.id) return;
+            if (!prevIds.has(co.id)) hasBrandNew = true;
+            const existing = map.get(co.id);
+            const kmMatch = String(co.cAddr || "").match(/\(([0-9.]+)\s*km\)/i);
+            const parsedKm = kmMatch ? Number(kmMatch[1]) : (existing ? Number(existing.km || 0) : 0);
+            const normalized = {
+              id: String(co.id),
+              time: String(co.time || ""),
+              name: String(co.cName || co.name || "வாடிக்கையாளர்"),
+              phone: String(co.cPhone || co.phone || "-"),
+              addr: String(co.cAddr || co.addr || "கழுகுமலை"),
+              shop: String(co.shop || "கழுகுமலை கடை"),
+              km: parsedKm,
+              fee: Number(co.totalAmount || co.delivServiceTotal || co.fee || 0),
+              items: String(co.itemsText || co.items || ""),
+              orderStatus: (existing && existing.orderStatus === "delivered") || co.orderStatus === "delivered" ? "delivered" : "pending",
+              paymentStatus: (existing && existing.paymentStatus === "paid") || co.paymentStatus === "paid" ? "paid" : "pending"
+            };
+            map.set(co.id, normalized);
+          });
+
+          state.orders = Array.from(map.values());
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+          renderAdminOrders();
+
+          const st = document.getElementById("syncStatusText");
+          if (st) {
+            st.textContent = "🟢 ஆட்டோமேட்டிக் ஆர்டர் அப்டேட் செயலில் • கடைசி அப்டேட்: " + new Date().toLocaleTimeString("ta-IN");
+          }
+
+          if (hasBrandNew) {
+            playOrderTone();
+            showToast("🔔 புதிய ஆர்டர் வந்துள்ளது! Admin-இல் பாருங்கள்.");
+          } else if (manual) {
+            alert("✅ மொத்தம் " + state.orders.length + " ஆர்டர்கள் புதுப்பிக்கப்பட்டன!");
+          }
+        }
+      } catch (e) {
+        if (manual) {
+          alert("⚠️ இணைய இணைப்பைச் சரிபார்க்கவும்.");
+        }
+      }
+    }
+
+    setInterval(() => {
+      const overlay = document.getElementById("secretAdminOverlay");
+      const controls = document.getElementById("adminControls");
+      if (overlay && !overlay.classList.contains("hidden") && controls && !controls.classList.contains("hidden")) {
+        fetchCloudOrdersNow(false);
+      }
+    }, 5000);
+
+    function submitOrder() {
+      if (!state.online) {
+        alert("முதலில் மேலே உள்ள Online சுவிட்சை ஆன் செய்யவும்.");
+        return;
+      }
+      playOrderTone();
+      const name = document.getElementById("custName").value.trim() || "வாடிக்கையாளர்";
+      const phone = document.getElementById("custPhone").value.trim() || "-";
+      const addr = document.getElementById("custAddress").value.trim() || "கழுகுமலை";
+      const shop = document.getElementById("shopNameInput").value.trim() || document.getElementById("shopCategory").value;
+      const km = Number(document.getElementById("kmInput").value || 2);
+      const totalFee = Math.round(km * 5) + getActiveServiceCharge();
+
+      const lines = [];
+      document.querySelectorAll("#itemsList .item-row").forEach((r, idx) => {
+        const item = r.querySelector(".item-name").value.trim();
+        const qty = r.querySelector(".qty-num").textContent;
+        const unit = r.querySelector(".item-unit").value;
+        if (item) lines.push(`${idx + 1}. ${item} - ${qty} ${unit}`);
+      });
+      if (paperPhotoData) lines.push("[பேப்பர் லிஸ்ட் போட்டோ இணைக்கப்பட்டுள்ளது]");
+
+      const newOrder = {
+        id: "KDS-" + Math.floor(1000 + Math.random() * 9000),
+        time: new Date().toLocaleTimeString("ta-IN", { hour: "2-digit", minute: "2-digit" }),
+        name,
+        phone,
+        addr,
+        shop,
+        km,
+        fee: totalFee,
+        items: lines.join(", ") || "பேப்பர் லிஸ்ட்",
+        orderStatus: "pending",
+        paymentStatus: "pending"
+      };
+
+      state.orders.unshift(newOrder);
+      saveState();
+      postOrderToCloud(newOrder);
+
+      const msg = `*கழுகுமலை டெலிவரி சேவை - புதிய ஆர்டர்*\n🆔 ஆர்டர் எண்: ${newOrder.id}\nபெயர்: ${name}\nபோன்: ${phone}\nமுகவரி: ${addr} (${km} கி.மீ)\nகடை: ${shop}\nபொருட்கள்:\n${lines.join("\n") || "பொருட்கள் பட்டியல்"}\nமதிப்பிடப்பட்ட கட்டணம்: ₹${totalFee}\nUPI: bagavan1978-4@oksbi`;
+      window.open("https://wa.me/918838274768?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function toggleOrderDelivered(idx) {
+      const o = state.orders[idx];
+      if (!o) return;
+      const nextDone = o.orderStatus !== "delivered";
+      o.orderStatus = nextDone ? "delivered" : "pending";
+      if (nextDone) {
+        state.distance = Number((Number(state.distance || 0) + Number(o.km || 0)).toFixed(1));
+        state.trips = Number(state.trips || 0) + 1;
+      } else {
+        state.distance = Math.max(0, Number((Number(state.distance || 0) - Number(o.km || 0)).toFixed(1)));
+        state.trips = Math.max(0, Number(state.trips || 0) - 1);
+      }
+      saveState();
+      syncStatusToCloud(o);
+      renderAdminOrders();
+    }
+
+    function toggleOrderPaid(idx) {
+      const o = state.orders[idx];
+      if (!o) return;
+      const nextPaid = o.paymentStatus !== "paid";
+      o.paymentStatus = nextPaid ? "paid" : "pending";
+      if (nextPaid) {
+        state.earnings = Number(state.earnings || 0) + Number(o.fee || 0);
+      } else {
+        state.earnings = Math.max(0, Number(state.earnings || 0) - Number(o.fee || 0));
+      }
+      saveState();
+      syncStatusToCloud(o);
+      renderAdminOrders();
+    }
+
+    function loadOrderToRide(idx) {
+      const o = state.orders[idx];
+      if (!o) return;
+      document.getElementById("rideBillAmount").value = o.fee || 100;
+      closeSecretAdmin();
+      switchTab("tracking");
+      renderQR();
+    }
+
+    function renderAdminOrders() {
+      const box = document.getElementById("adminOrdersList");
+      const total = state.orders.length;
+      const pending = state.orders.filter(o => o.orderStatus !== "delivered").length;
+      const paid = state.orders.filter(o => o.paymentStatus === "paid").length;
+
+      const badgeTitle = document.getElementById("adminOrderBadgeTitle");
+      if (badgeTitle) badgeTitle.textContent = `📋 ஆர்டர் ${total}`;
+
+      const setT = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+      setT("kpiTotalOrders", total);
+      setT("kpiPendingOrders", pending);
+      setT("kpiPaidOrders", paid);
+
+      if (!box) return;
+      if (!state.orders.length) {
+        box.innerHTML = "<div style='color:#6b7280;padding:6px 0;'>இன்னும் ஆர்டர்கள் பதிவாகவில்லை. கஸ்டமர் ஆர்டர் செய்தவுடன் தானாக 'ஆர்டர் 1' என இங்கே வரும்.</div>";
+        return;
+      }
+      box.innerHTML = state.orders.map((o, idx) => {
+        const isDone = o.orderStatus === "delivered";
+        const isPaid = o.paymentStatus === "paid";
+        return `
+          <div style="padding:10px;border:1.5px solid ${isPaid ? '#86efac' : '#fcd34d'};border-radius:12px;margin-bottom:8px;background:${isPaid ? '#f0fdf4' : '#ffffff'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong>ஆர்டர் ${total - idx} • ${o.id} • ${o.name}</strong>
+              <span style="font-size:0.74rem;color:#6b7280;">🕒 ${o.time}</span>
+            </div>
+            <div style="font-size:0.78rem;color:#374151;">📞 ${o.phone} • 🏠 ${o.addr}</div>
+            <div style="font-size:0.78rem;color:#ea580c;font-weight:800;margin:2px 0;">🏪 ${o.shop}</div>
+            <div style="font-size:0.8rem;background:#f9fafb;padding:6px 8px;border-radius:8px;margin:4px 0;">${o.items} • <strong>₹${o.fee}</strong></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px;">
+              <button type="button" class="btn-outline" style="padding:5px;font-size:0.72rem;background:${isDone ? '#dcfce7' : '#fff'};" onclick="toggleOrderDelivered(${idx})">
+                ${isDone ? '✅ முடிந்தது' : '🛵 பெண்டிங்'}
+              </button>
+              <button type="button" class="btn-outline" style="padding:5px;font-size:0.72rem;background:${isPaid ? '#dcfce7' : '#fef2f2'};" onclick="toggleOrderPaid(${idx})">
+                ${isPaid ? '💰 Paid' : '⏳ Unpaid'}
+              </button>
+              <button type="button" class="btn-outline" style="padding:5px;font-size:0.72rem;color:#1d4ed8;" onclick="loadOrderToRide(${idx})">
+                📍 Ride / QR
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    let gpsWatchId = null;
+    function startRide() {
+      const box = document.getElementById("gpsLiveBox");
+      box.textContent = "📡 லைவ் GPS இயங்குகிறது...";
+      if (navigator.geolocation) {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            box.textContent = `📍 லைவ் GPS: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          },
+          () => {
+            box.textContent = "📍 லைவ் டெலிவரி தொடங்கியது (GPS அனுமதி சரிபார்க்கவும்)";
+          }
+        );
+      }
+      renderQR();
+    }
+
+    function closeRide() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      document.getElementById("gpsLiveBox").textContent = "✅ டெலிவரி முடிந்தது (Close Ride). கீழே QR காட்டலாம் அல்லது Cash பெறலாம்.";
+      renderQR();
+    }
+
+    function renderQR() {
+      const amt = Number(document.getElementById("rideBillAmount")?.value || 0);
+      document.getElementById("qrAmountText").textContent = amt;
+      const upiUrl = `upi://pay?pa=bagavan1978-4@oksbi&pn=Kazhugumalai%20Delivery&am=${amt}&cu=INR`;
+      document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    function copyUpi() {
+      navigator.clipboard?.writeText("bagavan1978-4@oksbi");
+      alert("UPI ID நகலெடுக்கப்பட்டது: bagavan1978-4@oksbi");
+    }
+
+    function confirmCodOrQrPaid() {
+      const amt = Number(document.getElementById("rideBillAmount")?.value || 0);
+      const km = Number(document.getElementById("kmInput")?.value || 2);
+      state.earnings = Number(state.earnings || 0) + amt;
+      state.distance = Number((Number(state.distance || 0) + km).toFixed(1));
+      state.trips = Number(state.trips || 0) + 1;
+      document.getElementById("statEarnings").textContent = "₹" + state.earnings;
+      document.getElementById("statDistance").textContent = state.distance + " km";
+      document.getElementById("statTrips").textContent = state.trips;
+      saveState();
+      alert(`✅ பணம் பெறப்பட்டது (₹${amt}). Admin கணக்கில் சேர்க்கப்பட்டது!`);
+    }
+
+    function calcFinalBill() {
+      const bill = Number(document.getElementById("shopBillAmt")?.value || 0);
+      const gstPct = Number(document.getElementById("shopBillGst")?.value || 0);
+      const srv = getActiveServiceCharge();
+      const gstAmt = (bill * gstPct) / 100;
+      const grand = Math.round(bill + gstAmt + srv);
+      document.getElementById("billServiceAmt").textContent = srv;
+      document.getElementById("billGrandTotal").textContent = grand;
+      return grand;
+    }
+
+    function sendBillWhatsApp() {
+      const grand = calcFinalBill();
+      const msg = `*கழுகுமலை டெலிவரி சேவை - இறுதி பில்*\nமொத்தத் தொகை: ₹${grand}\nUPI ID: bagavan1978-4@oksbi\nதொடர்புக்கு: 8838274768`;
+      window.open("https://wa.me/918838274768?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function saveOfferSettings() {
+      state.offerEnabled = document.getElementById("offerEnabled").checked;
+      state.offerStart = document.getElementById("offerStart").value || "10:00";
+      state.offerEnd = document.getElementById("offerEnd").value || "16:00";
+      state.normalServiceRate = Number(document.getElementById("normalServiceRate").value || 20);
+      state.offerServiceRate = Number(document.getElementById("offerServiceRate").value || 10);
+      saveState();
+    }
+
+    function saveCustomSyncUrl() {
+      state.customSyncUrl = document.getElementById("customSyncUrlInput").value.trim();
+      saveState();
+      fetchCloudOrdersNow(true);
+    }
+
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName("KDS_Orders") || ss.insertSheet("KDS_Orders");
+  const rows = sh.getDataRange().getValues();
+  const list = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (!rows[i][1]) continue;
+    list.push({
+      time: String(rows[i][0] || ""),
+      id: String(rows[i][1] || ""),
+      cName: String(rows[i][2] || ""),
+      cPhone: String(rows[i][3] || ""),
+      cAddr: String(rows[i][4] || ""),
+      itemsText: String(rows[i][5] || ""),
+      delivServiceTotal: Number(rows[i][6] || 0),
+      totalAmount: Number(rows[i][7] || rows[i][6] || 0),
+      orderStatus: String(rows[i][8] || "pending"),
+      paymentStatus: String(rows[i][9] || "pending")
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, orders: list.reverse() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || "{}");
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName("KDS_Orders") || ss.insertSheet("KDS_Orders");
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(["Time", "OrderId", "CustomerName", "Phone", "Address", "Items", "DelivServiceTotal", "TotalAmount", "OrderStatus", "PaymentStatus"]);
+  }
+  const rows = sh.getDataRange().getValues();
+  if (body.action === "newOrder" && body.order) {
+    const o = body.order;
+    sh.appendRow([o.time || "", o.id || "", o.cName || "", o.cPhone || "", o.cAddr || "", o.itemsText || "", o.delivServiceTotal || 0, o.totalAmount || o.delivServiceTotal || 0, o.orderStatus || "pending", o.paymentStatus || "pending"]);
+  } else if (body.action === "updateStatus" && body.id) {
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][1]) === String(body.id)) {
+        if (body.orderStatus) sh.getRange(i + 1, 9).setValue(body.orderStatus);
+        if (body.paymentStatus) sh.getRange(i + 1, 10).setValue(body.paymentStatus);
+        break;
+      }
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function copyAppsScriptCode() {
+      navigator.clipboard?.writeText(APPS_SCRIPT_TEMPLATE);
+      alert("📋 Apps Script கோடு நகலெடுக்கப்பட்டது!");
+    }
+
+    function switchTab(tab) {
+      ["home", "tracking", "bill"].forEach((t) => {
+        document.getElementById("view" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      });
+      if (tab === "tracking") renderQR();
+      if (tab === "bill") calcFinalBill();
+    }
+
+    addItemRow("முருங்கைக்காய்", 1, "எண்ணம்");
+    addItemRow("தக்காளி", 1, "அரை கிலோ");
+    renderShopsUI();
+    renderOfferBanner();
+    updateEstimate();
+    calcFinalBill();
+    renderQR();
+    renderAdminStats();
+  </script>
+</body>
+</html>

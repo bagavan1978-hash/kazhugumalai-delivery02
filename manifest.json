@@ -1,0 +1,9 @@
+{
+  "name": "கழுகுமலை டெலிவரி சேவை",
+  "short_name": "கழுகுமலை டெலிவரி",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "icons": []
+}
